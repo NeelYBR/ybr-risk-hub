@@ -4,14 +4,16 @@ A prototype risk management system for YBR: risk register, controls, action plan
 
 ## Open it
 
-Download `index.html` and open it in a browser. There is nothing to install.
+Live site: https://neelybr.github.io/ybr-risk-hub/
+
+The site updates by itself a minute or two after each change to `main`.
 
 ## Before you use it
 
 - All records are made up. Do not enter real incidents or names.
-- Changes save only in the browser you are using.
+- Changes save only in the browser you are using. They stay when the site is updated, but clearing browser data removes them, so use **Back up**. **Restore** loads a backup, including on another computer.
 - The "View as" menu shows what each role would see. It is not a login and gives no security.
-- Export CSV works only in the copy hosted on Claude.
+- The live site is public. Anyone with the address can open it.
 - The "Rare" row of the risk matrix is an assumption and needs checking.
 
 ## Needed for a live version

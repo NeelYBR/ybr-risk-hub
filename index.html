@@ -2,6 +2,7 @@
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YBR risk hub prototype</title>
 <meta name="claude:search" content="A clickable prototype of a school risk management system, with a risk register, controls, action plans, incident reports, approvals and a five by five risk matrix. People switch between staff, risk owner and leadership views, and add or edit sample records. White pages with a deep blue sidebar. Also known as a GRC tool or risk register app.">
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1226);--panel:light-dark(#f1f3fb,#171e3a);--ink:light-dark(#131a35,#edf0fb);--mute:light-dark(#525b7a,#aab2d0);--line:light-dark(#d5daeb,#2d365a);--side:light-dark(#1b2f7d,#121b45);--act:light-dark(#2643b8,#93a9ff);--onact:light-dark(#fff,#0d1226);--bad:light-dark(#b3202f,#ff8d95)}
@@ -52,7 +53,7 @@ dialog form{padding:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1f
 <div class="app">
 <aside class="side"><b>YBR risk hub</b><nav id="nav" aria-label="Main"></nav>
 <label for="role">View as<select id="role"><option value="lead">Leadership and board</option><option value="owner">Risk owner</option><option value="staff">Staff member</option></select></label></aside>
-<main><div class="note"><span>Prototype with made-up records. Changes stay in this browser, so don't enter real incidents or names.</span><button id="reset">Reset sample</button></div><div id="view"></div></main>
+<main><div class="note"><span>Prototype with made-up records. Changes stay in this browser, so don't enter real incidents or names.</span><div class="btns"><button id="bak">Back up</button><button id="res">Restore</button><button id="reset">Reset sample</button><input type="file" id="resf" accept=".json,application/json" aria-label="Backup file" hidden></div></div><div id="view"></div></main>
 </div>
 <dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
 <script>{
@@ -81,7 +82,10 @@ incidents:[['Side gate found open','The gate was open at the start of recess. No
 ].map((r,i)=>({id:'I-'+String(i+1).padStart(3,'0'),title:r[0],desc:r[1],place:r[2],sev:r[3],risk:r[4],status:r[5],when:day(r[6]),by:r[7],log:[]}))});
 const K='ybr-risk-hub-1';let S,role='lead',before=null,q='',fil='',cell=null,after=true,draft=null,tm;
 try{const o=JSON.parse(localStorage.getItem(K));S=o.S;role=o.role||role}catch{}if(!S?.risks)S=seed();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify({S,role}))}catch{}};
+// Records live under this key. Keep it the same in every update, or people lose what they saved.
+let kept=true;const save=()=>{try{localStorage.setItem(K,JSON.stringify({S,role}));kept=true}catch{kept=false}};
+const good=o=>o&&['risks','controls','actions','incidents'].every(k=>Array.isArray(o[k])&&o[k].every(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&(!x.log||Array.isArray(x.log))&&['review','test','due','when'].every(d=>!x[d]||/^\d{4}-\d\d-\d\d$/.test(x[d]))))&&o.risks.every(x=>['l1','c1','l2','c2'].every(k=>[1,2,3,4,5].includes(x[k])));
+async function give(filename,text,type){const data=new Blob([text],{type});if(window.claude){const dl=await window.claude.use('downloads');if(!dl)throw 0;await dl.save({filename,data});return}const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const T={
 risks:{one:'risk',p:'R',name:'Risk register',st:['Active','Awaiting approval','Returned','Closed'],f:[['title','Risk name','t',1],['desc','What could happen','a'],['cat','Category',['Safety','People','Technology','Operations','Finance','Compliance']],['owner','Owner',OWN],['l1','Likelihood before controls',LI],['c1','Consequence before controls',CO],['l2','Likelihood after controls',LI],['c2','Consequence after controls',CO],['review','Next review','d']],
 cols:[['Risk',r=>open('risks',r)],['Category',r=>esc(r.cat)],['Owner',r=>esc(r.owner)],['Rating now',r=>tag(rate(r.l2,r.c2))],['Status',r=>stat(r.status)],['Review',r=>due(r.review,r.status==='Closed')]]},
@@ -108,7 +112,7 @@ const approvals=()=>{const P=pend();return`<div class="top"><h1>Approvals</h1></
 const list=t=>`<div class="top"><h1>${role==='staff'?'My reports':T[t].name}</h1><div class="btns">${role!=='staff'?`<button data-csv="${t}">Export CSV</button>`:''}<button class="go" data-new="${t}">${t==='incidents'?'Report an incident':'Add '+T[t].one}</button></div></div><div class="tools"><input id="q" type="search" placeholder="Search" aria-label="Search" value="${esc(q)}"><select id="fil" aria-label="Filter by status"><option value="">All ${t==='controls'?'ratings':'statuses'}</option>${T[t].st.map(s=>`<option${s===fil?' selected':''}>${s}</option>`).join('')}</select>${cell&&t==='risks'?`<button data-clear>${LI[cell[0]-1]}, ${CO[cell[1]-1]} ${after?'after':'before'} controls: clear</button>`:''}</div><div id="tb">${table(t)}</div>`;
 function draw(){const p=page();$('#role').value=role;$('#nav').innerHTML=PAGES().map(x=>`<a href="#${x[0]}"${x[0]===p?' aria-current="page"':''}>${x[1]}${x[0]==='approvals'&&pend().length?`<span>${pend().length}</span>`:''}</a>`).join('');$('#view').innerHTML=p==='home'?home():p==='approvals'?approvals():list(p)}
 function toast(m,u){$('#toast span').textContent=m;$('#undo').hidden=!u;$('#toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('#toast').hidden=true,7000)}
-function change(m,fn){before=JSON.stringify(S);fn();save();draw();toast(m,true)}
+function change(m,fn){before=JSON.stringify(S);fn();save();draw();toast(kept?m:'This browser is blocking storage, so changes will be lost when you close the page. Use Back up.',true)}
 const log=(r,m)=>(r.log??=[]).push(fmt(day(0))+': '+m+' ('+ME[role]+')');
 function edit(t,id,vals){const D=T[t],r=id?S[t].find(x=>x.id===id):null;if(id&&!r)return;const v={...(r||{l1:3,c1:3,l2:2,c2:3,when:day(0),review:day(90),test:day(90),due:day(30),status:'Open'}),...vals},ro=role==='staff'&&r;draft={t,id};
 const fs=D.f.filter(f=>!(role==='staff'&&(f[0]==='risk'||f[0]==='status'))&&!(t==='incidents'&&!r&&f[0]==='status'));
@@ -131,11 +135,15 @@ if(d.open)edit(d.open,d.id);if(d.new)edit(d.new);if(d.after){after=d.after==='1'
 if(d.dec){const ok=d.dec==='1';change(ok?'Approved':'Sent back',()=>{const r=S[d.t].find(x=>x.id===d.id);r.status=d.t==='risks'?(ok?'Active':'Returned'):(ok?'Done':'In progress');log(r,ok?'Approved':'Sent back')})}
 if(d.csv){const t=d.csv,k=['id',...T[t].f.map(f=>f[0])],c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};if(!k.includes('status')&&t==='risks')k.push('status');
 const hd=k.map(x=>c(x==='id'?'ID':T[t].f.find(f=>f[0]===x)?.[1]||'Status')).join(','),val=(r,x)=>/^l\d/.test(x)?LI[r[x]-1]:/^c\d/.test(x)?CO[r[x]-1]:r[x],txt='\ufeff'+[hd,...rows(t).map(r=>k.map(x=>c(val(r,x))).join(','))].join('\r\n');
-try{const dl=await window.claude?.use('downloads');if(!dl)throw 0;await dl.save({filename:'ybr-'+t+'.csv',data:new Blob([txt],{type:'text/csv'})})}catch{toast('The file was not saved. Exports work when you open this page signed in to Claude.')}}});
+try{await give('ybr-'+t+'.csv',txt,'text/csv')}catch{toast('The file was not saved.')}}});
 let keep=false;
 addEventListener('hashchange',()=>{if(!keep){q=fil='';cell=null}keep=false;draw();scrollTo(0,0)});
 $('#role').onchange=e=>{role=e.target.value;q=fil='';cell=null;save();draw()};
 $('#undo').onclick=()=>{if(before){S=JSON.parse(before);before=null;save();draw();$('#toast').hidden=true}};
+$('#bak').onclick=async()=>{try{await give('ybr-risk-hub-backup-'+day(0)+'.json',JSON.stringify(S,null,1),'application/json')}catch{toast('The backup was not saved.')}};
+$('#res').onclick=()=>$('#resf').click();
+$('#resf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch{}if(!good(o))return toast('That is not a YBR risk hub backup. Nothing changed.');change('Backup restored',()=>S=o)};
+addEventListener('storage',e=>{if(e.key!==K||!e.newValue)return;try{const o=JSON.parse(e.newValue).S;if(good(o)){S=o;before=null;draw()}}catch{}});
 $('#reset').onclick=()=>change('Sample records restored',()=>S=seed());
 draw();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q,fil,cell,after,draft:draft&&{...draft,v:vals()}}));
