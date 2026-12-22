@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YBR risk hub prototype</title>
+<meta name="claude:search" content="A clickable prototype of a school risk management system, with a risk register, controls, action plans, incident reports, approvals and a five by five risk matrix. People switch between staff, risk owner and leadership views, and add or edit sample records. White pages with a deep blue sidebar. Also known as a GRC tool or risk register app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1226);--panel:light-dark(#f1f3fb,#171e3a);--ink:light-dark(#131a35,#edf0fb);--mute:light-dark(#525b7a,#aab2d0);--line:light-dark(#d5daeb,#2d365a);--side:light-dark(#1b2f7d,#121b45);--act:light-dark(#2643b8,#93a9ff);--onact:light-dark(#fff,#0d1226);--bad:light-dark(#b3202f,#ff8d95)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:34px;line-height:1.1;margin:0}h2{font-size:20px;margin:0 0 12px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:600}
+button.go{background:var(--act);color:var(--onact);border-color:var(--act)}button.del{color:var(--bad)}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+:focus-visible{outline:3px solid #f2a33a;outline-offset:2px}
+.mute{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:18px}
+.side b{font-size:21px;padding-left:10px}.side nav{display:grid;gap:3px}
+.side nav a{color:#e3e8ff;text-decoration:none;padding:10px;border-radius:8px;display:flex;justify-content:space-between;min-height:44px;font-weight:500}
+.side nav a[aria-current]{background:#fff;color:#1b2f7d;font-weight:700}
+.side label{font-size:14px;margin-top:auto;display:grid;gap:6px;color:#dbe2ff}.side select{background:#fff;color:#131a35;border:0}
+main{padding:24px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
+.note{background:var(--panel);border-radius:8px;padding:9px 14px;font-size:14px;margin-bottom:22px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.note button{min-height:44px;font-size:14px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.tools input{flex:2 1 220px}.tools select{flex:1 1 150px;width:auto}
+@media(max-width:760px){.app{display:block}.side{padding:14px 16px;gap:10px}.side b{padding:0}.side nav{display:flex;overflow-x:auto}.side nav a{flex:none;gap:8px}.side label{margin:0}h1{font-size:28px}}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:36px}@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 28px}@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.figs a{background:var(--panel);border-radius:10px;padding:14px;text-decoration:none;color:inherit}.figs strong{display:block;font-size:34px;line-height:1.1}
+.mx{display:grid;grid-template-columns:74px repeat(5,minmax(0,1fr));gap:4px;font-size:13px}
+.mx span{align-self:center;text-align:center;overflow-wrap:anywhere}.mx span.r{text-align:left}
+.mx button{height:62px;padding:0;border:0;border-radius:6px;font-size:22px;color:#131a35}.mx button small{display:block;font-size:13px;font-weight:500}
+.L{background:#cfe0f7!important;color:#131a35}.M{background:#f7d774!important;color:#131a35}.H{background:#f0985a!important;color:#131a35}.E{background:#b3202f!important;color:#fff!important}
+.seg{display:inline-flex;margin-bottom:12px}.seg button{border-radius:0;font-size:14px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg [aria-pressed=true]{background:var(--act);color:var(--onact)}
+.list{list-style:none;margin:0;padding:0}.list li{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.list li>div:first-child{flex:1 1 220px}
+.link{all:unset;cursor:pointer;font-weight:600;color:var(--act);min-height:0}.link:focus-visible{outline:3px solid #f2a33a}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:600;background:var(--panel);white-space:nowrap}.late{color:var(--bad);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-size:14px;color:var(--mute);font-weight:600}th,td{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr)}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td>*{justify-self:start}}
+.empty{padding:36px 0;color:var(--mute)}
+dialog{border:0;border-radius:14px;padding:0;width:min(680px,calc(100vw - 24px));max-height:90vh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0a1030a0}
+dialog form{padding:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}dialog label{display:grid;gap:5px;font-weight:600;font-size:15px;align-content:start}dialog label *{font-weight:400}.w{grid-column:1/-1}
+@media(max-width:560px){dialog form{grid-template-columns:minmax(0,1fr)}}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.hist{font-size:14px;color:var(--mute);padding-left:18px;margin:4px 0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#131a35;color:#fff;border:1px solid #5a679c;border-radius:10px;padding:6px 8px 6px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px)}#toast[hidden]{display:none}#toast button{background:#fff;color:#131a35}
+</style></head><body>
+<div class="app">
+<aside class="side"><b>YBR risk hub</b><nav id="nav" aria-label="Main"></nav>
+<label for="role">View as<select id="role"><option value="lead">Leadership and board</option><option value="owner">Risk owner</option><option value="staff">Staff member</option></select></label></aside>
+<main><div class="note"><span>Prototype with made-up records. Changes stay in this browser, so don't enter real incidents or names.</span><button id="reset">Reset sample</button></div><div id="view"></div></main>
+</div>
+<dialog id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<script>{
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=s=>{if(!s)return'Not set';const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})};
+const LI=['Rare','Unlikely','Possible','Likely','Almost certain'],CO=['Insignificant','Minor','Moderate','Major','Severe'];
+const MX=['LLLMM','LLMMH','LMMHH','MMHHE','MMHEE'],RN={L:'Low',M:'Medium',H:'High',E:'Extreme'};
+const rate=(l,c)=>MX[l-1][c-1],tag=k=>`<span class="tag ${k}">${RN[k]}</span>`;
+const OWN=['Head of Operations','IT Manager','Business Manager','Head of Campus','HR Manager','Facilities Manager','Excursions Coordinator'],ME={owner:'Head of Operations',staff:'You (staff member)',lead:'Leadership'};
+const seed=()=>({risks:[
+['Critical IT outage during term','Core systems are unavailable for more than a day, stopping rolls, email and learning platforms.','Technology','IT Manager',4,4,3,3,'Active',40],
+['Staff clearance lapses unnoticed','A Working with Children Check expires without being picked up.','People','HR Manager',3,5,2,4,'Active',12],
+['Unauthorised site entry','A visitor gets onto school grounds without signing in.','Safety','Facilities Manager',3,4,3,4,'Active',-6],
+['Excursion medical emergency','A student needs urgent care away from school and the medical plan is not at hand.','Safety','Excursions Coordinator',3,5,2,5,'Active',55],
+['Phishing leads to data breach','Staff credentials are stolen and family records are exposed.','Technology','IT Manager',5,4,4,4,'Active',20],
+['Enrolment income shortfall','Enrolments fall below budget and affect staffing.','Finance','Business Manager',3,3,2,3,'Active',90],
+['Bus contractor failure','The contracted bus service stops at short notice.','Operations','Head of Operations',3,3,3,2,'Active',70],
+['Storm damage to buildings','Severe weather closes classrooms.','Operations','Facilities Manager',2,4,2,3,'Awaiting approval',120]
+].map((r,i)=>({id:'R-'+String(i+1).padStart(3,'0'),title:r[0],desc:r[1],cat:r[2],owner:r[3],l1:r[4],c1:r[5],l2:r[6],c2:r[7],status:r[8],review:day(r[9]),log:[]})),
+controls:[['Daily offsite backups','R-001','IT Manager','Automated','Effective',30],['Outage paper-roll procedure','R-001','Head of Operations','Manual','Partly effective',15],['Clearance expiry alerts','R-002','HR Manager','Automated','Effective',60],['Visitor sign-in kiosk','R-003','Facilities Manager','Manual','Weak',-10],['Medical plan pack for trips','R-004','Excursions Coordinator','Manual','Effective',45],['Multi-factor sign-in','R-005','IT Manager','Automated','Partly effective',25],['Phishing awareness training','R-005','HR Manager','Manual','Not rated',5],['Monthly enrolment forecast','R-006','Business Manager','Manual','Effective',28]
+].map((r,i)=>({id:'C-'+String(i+1).padStart(3,'0'),title:r[0],risk:r[1],owner:r[2],type:r[3],rating:r[4],test:day(r[5]),log:[]})),
+actions:[['Install lock on side gate','R-003','Facilities Manager',-4,'In progress'],['Roll out multi-factor sign-in to casual staff','R-005','IT Manager',9,'In progress'],['Test full restore from backup','R-001','IT Manager',21,'Open'],['Agree a backup bus provider','R-007','Head of Operations',14,'Open'],['Refresh trip medical packs','R-004','Excursions Coordinator',3,'Awaiting sign-off']
+].map((r,i)=>({id:'A-'+String(i+1).padStart(3,'0'),title:r[0],risk:r[1],owner:r[2],due:day(r[3]),status:r[4],log:[]})),
+incidents:[['Side gate found open','The gate was open at the start of recess. No one entered.','Oval side gate','Moderate','R-003','Under review',-3,'Duty teacher'],['Wi-Fi down in library','Two classes lost internet for one period.','Library','Minor','R-001','Closed',-16,'Librarian'],['Suspicious email reported','Staff member reported a fake payroll email and did not click it.','Online','Minor','R-005','New',-1,ME.staff]
+].map((r,i)=>({id:'I-'+String(i+1).padStart(3,'0'),title:r[0],desc:r[1],place:r[2],sev:r[3],risk:r[4],status:r[5],when:day(r[6]),by:r[7],log:[]}))});
+const K='ybr-risk-hub-1';let S,role='lead',before=null,q='',fil='',cell=null,after=true,draft=null,tm;
+try{const o=JSON.parse(localStorage.getItem(K));S=o.S;role=o.role||role}catch{}if(!S?.risks)S=seed();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({S,role}))}catch{}};
+const T={
+risks:{one:'risk',p:'R',name:'Risk register',st:['Active','Awaiting approval','Returned','Closed'],f:[['title','Risk name','t',1],['desc','What could happen','a'],['cat','Category',['Safety','People','Technology','Operations','Finance','Compliance']],['owner','Owner',OWN],['l1','Likelihood before controls',LI],['c1','Consequence before controls',CO],['l2','Likelihood after controls',LI],['c2','Consequence after controls',CO],['review','Next review','d']],
+cols:[['Risk',r=>open('risks',r)],['Category',r=>esc(r.cat)],['Owner',r=>esc(r.owner)],['Rating now',r=>tag(rate(r.l2,r.c2))],['Status',r=>stat(r.status)],['Review',r=>due(r.review,r.status==='Closed')]]},
+controls:{one:'control',p:'C',name:'Controls',st:['Effective','Partly effective','Weak','Not rated'],sk:'rating',f:[['title','Control name','t',1],['risk','Risk it reduces','r'],['owner','Owner',OWN],['type','Type',['Manual','Automated']],['rating','How well it works',['Not rated','Effective','Partly effective','Weak']],['test','Next test','d']],
+cols:[['Control',r=>open('controls',r)],['Risk',r=>rl(r.risk)],['Owner',r=>esc(r.owner)],['Type',r=>esc(r.type)],['Rating',r=>stat(r.rating)],['Next test',r=>due(r.test)]]},
+actions:{one:'action',p:'A',name:'Action plans',st:['Open','In progress','Awaiting sign-off','Done'],f:[['title','What needs doing','t',1],['risk','Related risk','r'],['owner','Owner',OWN],['due','Due date','d'],['status','Status',['Open','In progress','Awaiting sign-off']]],
+cols:[['Action',r=>open('actions',r)],['Risk',r=>rl(r.risk)],['Owner',r=>esc(r.owner)],['Due',r=>due(r.due,r.status==='Done')],['Status',r=>stat(r.status)]]},
+incidents:{one:'incident',p:'I',name:'Incidents',st:['New','Under review','Closed'],f:[['title','What happened, in a few words','t',1],['desc','Details','a'],['when','Date','d'],['place','Location','t'],['sev','Severity',['Minor','Moderate','Major']],['risk','Related risk','r'],['status','Status',['New','Under review','Closed']]],
+cols:[['Incident',r=>open('incidents',r)],['Date',r=>fmt(r.when)],['Location',r=>esc(r.place)],['Severity',r=>esc(r.sev)],['Status',r=>stat(r.status)]]}};
+const open=(t,r)=>`<div><button class="link" data-open="${t}" data-id="${esc(r.id)}">${esc(r.title)}</button><div class="mute">${esc(r.id)}</div></div>`;
+const stat=s=>`<span class="tag">${esc(s)}</span>`,rl=id=>{const r=S.risks.find(x=>x.id===id);return r?`<span>${esc(r.title)}</span>`:'None'};
+const due=(d,done)=>!done&&d&&d<day(0)?`<span class="late">${fmt(d)}, overdue</span>`:`<span>${fmt(d)}</span>`;
+const pend=()=>[...S.risks.filter(r=>r.status==='Awaiting approval').map(r=>['risks',r]),...S.actions.filter(r=>r.status==='Awaiting sign-off').map(r=>['actions',r])];
+const PAGES=()=>role==='staff'?[['home','Home'],['incidents','My reports']]:[['home','Overview'],['risks','Risks'],['controls','Controls'],['actions','Action plans'],['incidents','Incidents'],['approvals','Approvals']];
+const page=()=>{const h=location.hash.slice(1);return PAGES().some(p=>p[0]===h)?h:'home'};
+const rows=t=>S[t].filter(r=>(role!=='staff'||r.by===ME.staff)&&(!fil||r[T[t].sk||'status']===fil)&&(!q||JSON.stringify([r.id,r.title,r.desc,r.owner,r.cat,r.place]).toLowerCase().includes(q.toLowerCase()))&&(t!=='risks'||!cell||(r.status!=='Closed'&&r[after?'l2':'l1']==cell[0]&&r[after?'c2':'c1']==cell[1]))).sort((a,b)=>t==='risks'?b.l2*b.c2-a.l2*a.c2:0);
+const table=t=>{const R=rows(t),c=T[t].cols;return R.length?`<table class="stack"><thead><tr>${c.map(x=>`<th>${x[0]}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${c.map(x=>`<td data-l="${x[0]}">${x[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<p class="empty">Nothing matches. Clear the search or filters, or add a new ${T[t].one}.</p>`};
+const matrix=()=>{const A=S.risks.filter(r=>r.status!=='Closed'),l=after?'l2':'l1',c=after?'c2':'c1';return`<div class="seg"><button data-after="0" aria-pressed="${!after}">Before controls</button><button data-after="1" aria-pressed="${after}">After controls</button></div><div class="mx"><span></span>${CO.map(x=>`<span>${x}</span>`).join('')}${[5,4,3,2,1].map(y=>`<span class="r">${LI[y-1]}</span>`+[1,2,3,4,5].map(x=>{const n=A.filter(r=>r[l]==y&&r[c]==x).length,k=rate(y,x);return`<button class="${k}" data-cell="${y},${x}" aria-label="${LI[y-1]}, ${CO[x-1]}: ${n} risks, ${RN[k]}">${n||''}<small>${RN[k]}</small></button>`}).join('')).join('')}</div><p class="mute" style="margin-top:10px">Likelihood runs up, consequence runs across. Select a square to see its risks.</p>`};
+const home=()=>{if(role==='staff'){return`<div class="top"><h1>Something not right? Report it.</h1><button class="go" data-new="incidents">Report an incident</button></div><p style="max-width:62ch;margin-bottom:28px">If anyone is in danger, call 000 first. Child safety concerns go straight to a Child Safety Officer, not through this form.</p><h2>Your reports</h2>${table('incidents')}`}
+const A=S.risks.filter(r=>r.status!=='Closed'),hi=A.filter(r=>'HE'.includes(rate(r.l2,r.c2))),od=S.actions.filter(a=>a.status!=='Done'&&a.due<day(0)),wk=S.controls.filter(c=>c.rating==='Weak'||c.rating==='Not rated'),inc=S.incidents.filter(i=>i.status!=='Closed');
+const need=[...od.map(r=>['actions',r,'Action overdue since '+fmt(r.due)]),...A.filter(r=>r.review<day(0)).map(r=>['risks',r,'Risk review overdue']),...wk.map(r=>['controls',r,r.rating==='Weak'?'Control rated weak':'Control not rated']),...S.incidents.filter(i=>i.status==='New').map(r=>['incidents',r,'New incident to review'])];
+return`<div class="top"><h1>${hi.length} of ${A.length} risks still rate high or extreme</h1><button class="go" data-new="risks">Add a risk</button></div><div class="figs">${[['risks',hi.length,'High or extreme risks'],['actions',od.length,'Overdue actions'],['controls',wk.length,'Weak or unrated controls'],['incidents',inc.length,'Open incidents']].map(f=>`<a href="#${f[0]}"><strong>${f[1]}</strong>${f[2]}</a>`).join('')}</div><div class="two"><section><h2>Risk matrix</h2>${matrix()}</section><section><h2>Needs attention</h2><ul class="list">${need.map(n=>`<li><div>${open(n[0],n[1])}</div><span class="mute">${esc(n[2])}</span></li>`).join('')||'<li>Nothing needs attention.</li>'}</ul></section></div>`};
+const approvals=()=>{const P=pend();return`<div class="top"><h1>Approvals</h1></div><p class="mute" style="margin-bottom:12px">${role==='lead'?'New and changed risks, and finished actions, wait here for a decision.':'Only leadership can decide these. You can see what is waiting.'}</p><ul class="list">${P.map(([t,r])=>`<li><div>${open(t,r)}<span class="mute">${t==='risks'?'Risk, rated '+RN[rate(r.l2,r.c2)]:'Finished action'} · ${esc(r.owner)}</span></div>${role==='lead'?`<div class="btns"><button data-dec="0" data-t="${t}" data-id="${esc(r.id)}">Send back</button><button class="go" data-dec="1" data-t="${t}" data-id="${esc(r.id)}">Approve</button></div>`:''}</li>`).join('')||'<li>Nothing is waiting for approval.</li>'}</ul>`};
+const list=t=>`<div class="top"><h1>${role==='staff'?'My reports':T[t].name}</h1><div class="btns">${role!=='staff'?`<button data-csv="${t}">Export CSV</button>`:''}<button class="go" data-new="${t}">${t==='incidents'?'Report an incident':'Add '+T[t].one}</button></div></div><div class="tools"><input id="q" type="search" placeholder="Search" aria-label="Search" value="${esc(q)}"><select id="fil" aria-label="Filter by status"><option value="">All ${t==='controls'?'ratings':'statuses'}</option>${T[t].st.map(s=>`<option${s===fil?' selected':''}>${s}</option>`).join('')}</select>${cell&&t==='risks'?`<button data-clear>${LI[cell[0]-1]}, ${CO[cell[1]-1]} ${after?'after':'before'} controls: clear</button>`:''}</div><div id="tb">${table(t)}</div>`;
+function draw(){const p=page();$('#role').value=role;$('#nav').innerHTML=PAGES().map(x=>`<a href="#${x[0]}"${x[0]===p?' aria-current="page"':''}>${x[1]}${x[0]==='approvals'&&pend().length?`<span>${pend().length}</span>`:''}</a>`).join('');$('#view').innerHTML=p==='home'?home():p==='approvals'?approvals():list(p)}
+function toast(m,u){$('#toast span').textContent=m;$('#undo').hidden=!u;$('#toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('#toast').hidden=true,7000)}
+function change(m,fn){before=JSON.stringify(S);fn();save();draw();toast(m,true)}
+const log=(r,m)=>(r.log??=[]).push(fmt(day(0))+': '+m+' ('+ME[role]+')');
+function edit(t,id,vals){const D=T[t],r=id?S[t].find(x=>x.id===id):null;if(id&&!r)return;const v={...(r||{l1:3,c1:3,l2:2,c2:3,when:day(0),review:day(90),test:day(90),due:day(30),status:'Open'}),...vals},ro=role==='staff'&&r;draft={t,id};
+const fs=D.f.filter(f=>!(role==='staff'&&(f[0]==='risk'||f[0]==='status'))&&!(t==='incidents'&&!r&&f[0]==='status'));
+const inp=f=>{const[k,,y,req]=f,a=`id="f-${k}" name="${k}"${ro?' disabled':''}${req?' required':''}`,o=(val,txt)=>`<option value="${esc(val)}"${String(v[k])===String(val)?' selected':''}>${esc(txt)}</option>`;
+return y==='a'?`<textarea ${a} rows="3">${esc(v[k])}</textarea>`:y==='t'?`<input ${a} value="${esc(v[k])}">`:y==='d'?`<input type="date" ${a} value="${esc(v[k])}">`:y==='r'?`<select ${a}><option value="">None</option>${S.risks.map(x=>o(x.id,x.title)).join('')}</select>`:y===LI||y===CO?`<select ${a}>${y.map((x,i)=>o(i+1,x)).join('')}</select>`:`<select ${a}>${(v[k]&&!y.includes(v[k])?[v[k],...y]:y).map(x=>o(x,x)).join('')}</select>`};
+const linked=t==='risks'&&r?['controls','actions','incidents'].flatMap(k=>S[k].filter(x=>x.risk===id).map(x=>`<li>${esc(T[k].one[0].toUpperCase()+T[k].one.slice(1))}: ${esc(x.title)}</li>`)):[];
+$('#dlg').innerHTML=`<form id="fm"><h2 id="dt" class="w" style="margin:0">${r?esc(r.id+' '+r.title):t==='incidents'?'Report an incident':'Add '+D.one}</h2>${fs.map(f=>`<label for="f-${f[0]}" class="${f[2]==='a'||f[3]?'w':''}">${f[1]}${inp(f)}</label>`).join('')}${t==='risks'?'<p class="w" id="rt"></p>':''}${linked.length?`<div class="w"><strong>Linked to this risk</strong><ul class="hist">${linked.join('')}</ul></div>`:''}${r?.log?.length?`<div class="w"><strong>History</strong><ul class="hist">${r.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}<div class="btns w">${ro?'':`<button class="go">${t==='risks'&&role==='owner'?'Send for approval':'Save'}</button>`}<button type="button" data-x>${ro?'Close':'Cancel'}</button>${r&&role==='lead'?'<button type="button" class="del" data-del>Delete</button>':''}</div></form>`;
+rt();if(!$('#dlg').open)$('#dlg').showModal()}
+const vals=()=>Object.fromEntries(new FormData($('#fm')));
+function rt(){const e=$('#rt');if(e){const v=vals();e.innerHTML=`Before controls ${tag(rate(v.l1,v.c1))} &nbsp; After controls ${tag(rate(v.l2,v.c2))}`}}
+const shut=()=>{draft=null;$('#dlg').close()};
+$('#dlg').addEventListener('close',()=>draft=null);
+$('#dlg').addEventListener('input',rt);
+$('#dlg').addEventListener('submit',e=>{e.preventDefault();const{t,id}=draft,v=vals();for(const k of['l1','c1','l2','c2'])if(v[k])v[k]=+v[k];shut();
+change(t==='risks'&&role==='owner'?'Sent for approval':'Saved',()=>{let r=S[t].find(x=>x.id===id);if(!r){const n=Math.max(0,...S[t].map(x=>+x.id.slice(2)))+1;r={id:T[t].p+'-'+String(n).padStart(3,'0'),log:[]};if(t==='incidents')Object.assign(r,{status:'New',by:ME[role],risk:''});S[t].push(r);log(r,'Created')}else log(r,'Updated');Object.assign(r,v);if(t==='risks')r.status=role==='owner'?'Awaiting approval':r.status||'Active'})});
+$('#dlg').addEventListener('click',e=>{if(e.target.closest('[data-x]'))shut();if(e.target.closest('[data-del]')){const{t,id}=draft;shut();change('Deleted '+id,()=>{S[t]=S[t].filter(x=>x.id!==id);if(t==='risks')for(const k of['controls','actions','incidents'])S[k].forEach(x=>{if(x.risk===id)x.risk=''})})}});
+$('#view').addEventListener('input',e=>{if(e.target.id==='q')q=e.target.value;if(e.target.id==='fil')fil=e.target.value;$('#tb').innerHTML=table(page())});
+$('#view').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.open)edit(d.open,d.id);if(d.new)edit(d.new);if(d.after){after=d.after==='1';draw()}if(d.cell){q=fil='';cell=d.cell.split(',').map(Number);keep=true;location.hash='risks'}if('clear'in d){cell=null;draw()}
+if(d.dec){const ok=d.dec==='1';change(ok?'Approved':'Sent back',()=>{const r=S[d.t].find(x=>x.id===d.id);r.status=d.t==='risks'?(ok?'Active':'Returned'):(ok?'Done':'In progress');log(r,ok?'Approved':'Sent back')})}
+if(d.csv){const t=d.csv,k=['id',...T[t].f.map(f=>f[0])],c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};if(!k.includes('status')&&t==='risks')k.push('status');
+const hd=k.map(x=>c(x==='id'?'ID':T[t].f.find(f=>f[0]===x)?.[1]||'Status')).join(','),val=(r,x)=>/^l\d/.test(x)?LI[r[x]-1]:/^c\d/.test(x)?CO[r[x]-1]:r[x],txt='\ufeff'+[hd,...rows(t).map(r=>k.map(x=>c(val(r,x))).join(','))].join('\r\n');
+try{const dl=await window.claude?.use('downloads');if(!dl)throw 0;await dl.save({filename:'ybr-'+t+'.csv',data:new Blob([txt],{type:'text/csv'})})}catch{toast('The file was not saved. Exports work when you open this page signed in to Claude.')}}});
+let keep=false;
+addEventListener('hashchange',()=>{if(!keep){q=fil='';cell=null}keep=false;draw();scrollTo(0,0)});
+$('#role').onchange=e=>{role=e.target.value;q=fil='';cell=null;save();draw()};
+$('#undo').onclick=()=>{if(before){S=JSON.parse(before);before=null;save();draw();$('#toast').hidden=true}};
+$('#reset').onclick=()=>change('Sample records restored',()=>S=seed());
+draw();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({q,fil,cell,after,draft:draft&&{...draft,v:vals()}}));
+hot?.ready?.(d=>{if(!d||!('q'in d))return;({q,fil,cell,after}=d);draw();if(d.draft)edit(d.draft.t,d.draft.id,d.draft.v)});
+}</script></body></html>
