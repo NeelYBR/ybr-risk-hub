@@ -14,7 +14,9 @@ The site updates by itself a minute or two after each change to `main`.
 - Pre-departure checklist: https://neelybr.github.io/ybr-risk-hub/#form-checklist
 - Child safety concern (switched off, shows how it would work): https://neelybr.github.io/ybr-risk-hub/#form-child
 
-Form responses stay in the browser that sent them. They do not reach anyone else yet.
+Forms need no login. Leadership can change them under **Edit forms**.
+
+Responses and form changes stay in the browser where they were made. They do not reach anyone else yet.
 
 ## Before you use it
 
