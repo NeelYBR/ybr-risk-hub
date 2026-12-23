@@ -1,6 +1,6 @@
 # YBR risk hub
 
-A prototype risk management system for YBR: risk register, controls, action plans, incidents, approvals and a 5x5 risk matrix.
+A risk management system for YBR: risk register, controls, action plans, incidents, approvals and a 5x5 risk matrix.
 
 ## Open it
 
@@ -14,9 +14,9 @@ The site updates by itself a minute or two after each change to `main`.
 - Pre-departure checklist: https://neelybr.github.io/ybr-risk-hub/#form-checklist
 - Child safety concern (switched off, shows how it would work): https://neelybr.github.io/ybr-risk-hub/#form-child
 
-Forms need no login. Leadership can change them under **Edit forms**.
+Staff sign in first, then fill in a form. Leadership can change forms under **Edit forms**, including the email address that responses go to.
 
-Responses and form changes stay in the browser where they were made. They do not reach anyone else yet.
+Sending a form opens an email with the answers in it. Nothing is sent until the person presses Send in their email app. Responses and approvals are also kept in the browser where they were made, and do not reach other computers.
 
 ## Before you use it
 
