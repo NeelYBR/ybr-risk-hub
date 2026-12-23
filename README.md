@@ -22,7 +22,7 @@ Responses and form changes stay in the browser where they were made. They do not
 
 - All records are made up. Do not enter real incidents or names.
 - Changes save only in the browser you are using. They stay when the site is updated, but clearing browser data removes them, so use **Back up**. **Restore** loads a backup, including on another computer.
-- The "View as" menu shows what each role would see. It is not a login and gives no security.
+- The sign-in uses sample accounts shown on the sign-in page. It shows what each role would see but gives no security. Never use a real password.
 - The live site is public. Anyone with the address can open it.
 - The "Rare" row of the risk matrix is an assumption and needs checking.
 
